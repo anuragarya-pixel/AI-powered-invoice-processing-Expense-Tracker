@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#08785d"
+backgroundColor = "#f5f7f7"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[server]
+headless = true
+maxUploadSize = 5
+

@@ -1,0 +1,310 @@
+{
+  "info": {
+    "name": "ExpenseIQ local demo",
+    "description": "Start npm start first. Keep cookies enabled. Run in a fresh guest session. Set the last request file to samples/example-invoice.pdf.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create a pending invoice",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vendor\": \"Paper Kite\",\n  \"invoiceNumber\": \"POST-{{$timestamp}}\",\n  \"date\": \"2026-12-14\",\n  \"tax\": \"180.00\",\n  \"total\": \"1180.00\",\n  \"category\": \"Office supplies\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) {pm.collectionVariables.set(\"id\",pm.response.json().id); pm.collectionVariables.set(\"number\",pm.response.json().invoiceNumber);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter by month and vendor",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/expenses?month=2026-12&search=Paper",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Retrieve by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/expenses/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit the total",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/expenses/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vendor\": \"Paper Kite\",\n  \"invoiceNumber\": \"{{number}}\",\n  \"date\": \"2026-12-14\",\n  \"tax\": \"180.00\",\n  \"total\": \"5200.25\",\n  \"category\": \"Office supplies\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Check duplicate protection",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/expenses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vendor\": \"Paper Kite\",\n  \"invoiceNumber\": \"{{number}}\",\n  \"date\": \"2026-12-14\",\n  \"tax\": \"180.00\",\n  \"total\": \"1180.00\",\n  \"category\": \"Office supplies\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Approve",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/expenses/{{id}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List policies",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/policies",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set the office supplies limit in this demo",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/policies/5",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"limit\": \"6000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Monthly analytics",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/analytics?month=2026-12",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete the test invoice",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/expenses/{{id}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Extract a PDF (select the local file first)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/invoices/extract",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "mode",
+              "type": "text",
+              "value": "local"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": "samples/example-invoice.pdf"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
