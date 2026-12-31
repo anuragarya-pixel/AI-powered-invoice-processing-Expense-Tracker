@@ -4,6 +4,12 @@ ExpenseIQ turns a PDF or receipt photo into an editable INR expense. Review the 
 
 **Built with** React, JavaScript, Chart.js, Node.js, Express, PostgreSQL, node-postgres, Multer and Streamlit. Groq is the default AI provider. Gemini is also supported.
 
+## Invoice extraction accuracy
+
+[View the latest results](evaluation/results/README.md) · [Run the evaluation](evaluation/README.md)
+
+The benchmark checks vendor name, invoice number, invoice date, combined GST and payable total on 30 public Indian pharmacy invoices. It measures what appears in the editable draft before corrections. The [field breakdown](evaluation/results/accuracy.csv) separates blanks from incorrect values. Groq runs only when explicitly requested. The reference labels still need independent human review.
+
 ## Run the demo
 
 ### Windows

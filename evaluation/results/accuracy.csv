@@ -1,0 +1,13 @@
+field,method,correct,missing,wrong,evaluated,accuracy_percent
+Vendor name,local,0,30,0,30,0.0
+Invoice number,local,1,25,4,30,3.3
+Invoice date,local,10,20,0,30,33.3
+Tax amount,local,0,27,3,30,0.0
+Total amount,local,1,27,2,30,3.3
+All fields,local,12,129,9,150,8.0
+Vendor name,groq,28,0,2,30,93.3
+Invoice number,groq,24,0,6,30,80.0
+Invoice date,groq,25,0,5,30,83.3
+Tax amount,groq,15,0,15,30,50.0
+Total amount,groq,28,0,2,30,93.3
+All fields,groq,120,0,30,150,80.0
